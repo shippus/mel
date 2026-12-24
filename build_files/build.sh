@@ -2,26 +2,49 @@
 
 set -ouex pipefail
 
-# Copy the contents of system_files/ of the git repo to /
+# Copy the contents of system_files/ directory of the git repo to root (/)
 cp -avf "/ctx/system_files"/. /
 
-### Install packages
+# Kernel: Replace Fedora Kernel with Universal Blue Kernel
+for pkg in kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra; do
+	rpm --erase "$pkg" --nodeps || true
+done
+rm -rf /usr/lib/modules/*
 
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
+dnf5 -y install \
+	/ctx/kernel-rpms/kernel-core-*.rpm \
+	/ctx/kernel-rpms/kernel-modules-*.rpm \
+	/ctx/kernel-rpms/kernel-7*.rpm
 
-# this installs a package from fedora repos
-dnf5 install -y tmux
+# bootc images keep kerneles under /usr/lib/modules, traditional distros in /boot
+find /boot -mindepth 1 -delete
+kver="$(ls /usr/lib/modules)"
+test "$(echo "$kver" | wc -l)" -eq 1
+echo "kernel: $kver"
 
-# Use a COPR Example:
-#
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
+# NVIDIA
+dnf5 -y install /ctx/akmods-nvidia/ublue-os/ublue-os-nvidia-addons-*.rpm
+dnf5 -y --enable-repo=fedora-nvidia install \
+    /ctx/akmods-nvidia/nvidia/*.x86_64.rpm \
+    /ctx/akmods-nvidia/nvidia/*.noarch.rpm \
+    /ctx/akmods-nvidia/nvidia/*.i686.rpm \
+    /ctx/akmods-nvidia/kmods/kmod-nvidia-*.rpm \
+    egl-wayland libva-nvidia-driver \
+    mesa-dri-drivers.i686 mesa-filesystem.i686 mesa-libEGL.i686 \
+    mesa-libGL.i686 mesa-libgbm.i686 mesa-vulkan-drivers.i686
 
-#### Example for enabling a System Unit File
+# Load NVIDIA from the initramfs
+sed -i 's@omit_drivers@force_drivers@g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
 
-systemctl enable podman.socket
+depmod -a "$kver"
+modinfo -k "$kver" -F signer nvidia | grep -q 'ublue kernel'
+
+### Initramfs: rebuild for the new kernel and verify what boot needs is inside
+img="/usr/lib/modules/$kver/initramfs.img"
+env DRACUT_NO_XATTR=1 dracut --no-hostonly --reproducible --add ostree -vf "$img" "$kver"
+lsinitrd "$img" > /tmp/initrd.list
+grep -q 'nvidia\.ko' /tmp/initrd.list
+grep -q 'nvidia-drm\.ko' /tmp/initrd.list
+grep -q 'ostree-prepare-root' /tmp/initrd.list
+
+dnf5 clean all
