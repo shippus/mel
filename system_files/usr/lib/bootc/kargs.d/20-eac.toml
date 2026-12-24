@@ -1,0 +1,1 @@
+kargs = ["lockdown=integrity", "sysctl.kernel.kexec_load_disabled=1", "iommu.passthrough=0", "intel_iommu=on"]
