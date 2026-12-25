@@ -1,4 +1,4 @@
-# Kernel and NVIDIA modules from Universal Blue tag
+# Kernel and NVIDIA modules must come from the same Universal Blue tag
 ARG AKMODS_TAG=ogc-45-7.3.9-ogc2.1.fc45
 
 FROM ghcr.io/ublue-os/akmods-extra:${AKMODS_TAG} AS akmods-extra
@@ -12,6 +12,9 @@ COPY --from=akmods-extra /kernel-rpms /kernel-rpms
 COPY --from=akmods-nvidia /rpms /akmods-nvidia
 
 FROM quay.io/fedora/fedora-bootc:45
+
+# Make /opt a real directory so packages like Brave survive in the image
+RUN if [ -L /opt ]; then rm /opt && mkdir /opt; fi
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \

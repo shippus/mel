@@ -28,6 +28,12 @@ dnf5 -y install \
     /ctx/kernel-rpms/kernel-modules-*.rpm \
     /ctx/kernel-rpms/kernel-7*.rpm
 
+# Japanese input and ibus
+dnf5 -y install ibus ibus-mozc google-noto-sans-jp-fonts google-noto-serif-jp-fonts
+
+# Extra repos
+
+
 for h in $hooks; do
     if [ -e "/usr/lib/kernel/install.d/$h.bak" ]; then
         mv -f "/usr/lib/kernel/install.d/$h.bak" "/usr/lib/kernel/install.d/$h"
@@ -65,5 +71,7 @@ lsinitrd "$img" > /tmp/initrd.list
 grep -q 'nvidia\.ko' /tmp/initrd.list
 grep -q 'nvidia-drm\.ko' /tmp/initrd.list
 grep -q 'ostree-prepare-root' /tmp/initrd.list
+
+bash /ctx/packages.sh
 
 dnf5 clean all
