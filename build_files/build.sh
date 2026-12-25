@@ -72,4 +72,6 @@ grep -q 'nvidia-drm\.ko' /tmp/initrd.list
 grep -q 'ostree-prepare-root' /tmp/initrd.list
 
 
+bash /ctx/branding.sh
+
 dnf5 clean all
