@@ -28,10 +28,6 @@ dnf5 -y install \
     /ctx/kernel-rpms/kernel-modules-*.rpm \
     /ctx/kernel-rpms/kernel-7*.rpm
 
-# Japanese input and ibus
-dnf5 -y install ibus ibus-mozc google-noto-sans-jp-fonts google-noto-serif-jp-fonts
-
-# Extra repos
 
 
 for h in $hooks; do
@@ -58,6 +54,9 @@ dnf5 -y --enable-repo=fedora-nvidia install \
     mesa-dri-drivers.i686 mesa-filesystem.i686 mesa-libEGL.i686 \
     mesa-libGL.i686 mesa-libgbm.i686 mesa-vulkan-drivers.i686
 
+### Packages, repos, services (see packages.txt)
+bash /ctx/packages.sh
+
 # Load NVIDIA from the initramfs instead of omitting it
 sed -i 's@omit_drivers@force_drivers@g' /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
 
@@ -72,6 +71,5 @@ grep -q 'nvidia\.ko' /tmp/initrd.list
 grep -q 'nvidia-drm\.ko' /tmp/initrd.list
 grep -q 'ostree-prepare-root' /tmp/initrd.list
 
-bash /ctx/packages.sh
 
 dnf5 clean all

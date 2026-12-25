@@ -1,0 +1,70 @@
+# Desktop (GNOME)
+gnome-shell
+gdm
+nautilus
+gnome-control-center
+gnome-text-editor
+gnome-tweaks
+gnome-backgrounds
+gnome-keyring
+xdg-desktop-portal-gnome
+polkit
+pipewire-pulseaudio
+mesa-dri-drivers
+mesa-vulkan-drivers
+
+# Input method (Japanese)
+ibus
+ibus-mozc
+
+# Hardware: Wi-Fi, AMD microcode, firmware, zram
+NetworkManager-wifi
+iwlwifi-mvm-firmware
+amd-ucode-firmware
+fwupd
+zram-generator-defaults
+
+# Epic Games Launcher AppImage
+fuse
+fuse-libs
+flatpak
+
+# Boot and disk tools
+mokutil
+efibootmgr
+sbsigntools
+xfsprogs
+btrfs-progs
+ntfs-3g
+ntfsprogs
+exfatprogs
+dosfstools
+parted
+gparted
+compsize
+nvme-cli
+smartmontools
+
+# Apps
+brave-browser
+claude-desktop-unofficial
+discord
+prismlauncher
+ghostty
+
+# CLI
+neovim
+git
+gh
+podman
+skopeo
+fastfetch
+rsync
+tree
+unzip
+zip
+lsof
+wget2-wget
+
+# Japanese fonts
+google-noto-sans-jp-fonts

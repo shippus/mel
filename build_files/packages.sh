@@ -16,5 +16,10 @@ done
 # Terra: base repo only (its mesa and nvidia subrepos would fight the NVIDIA setup)
 dnf5 -y install --nogpgcheck --repofrompath "terra,https://repos.fyralabs.com/terra$(rpm -E %fedora)" terra-release
 
-### Packages
-dnf5 -y install brave-browser claude-desktop-unofficial
+### Packages (edit build_files/packages.txt)
+mapfile -t pkgs < <(grep -vE '^\s*(#|$)' /ctx/packages.txt)
+dnf5 -y install "${pkgs[@]}"
+
+### Services and default boot target
+systemctl set-default graphical.target
+systemctl enable gdm.service NetworkManager.service
